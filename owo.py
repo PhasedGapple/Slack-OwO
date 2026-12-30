@@ -1,5 +1,6 @@
 import json
 import time
+import random
 
 from slack_bolt import App
 from slack_bolt.adapter.socket_mode import SocketModeHandler
@@ -16,10 +17,18 @@ def save_cowoncy(data):
 
 def get_cowoncy(slack_id):
     data = load_cowoncy()
-    return data.get(slack_id, 0)
-def add_cowoncy(slack_id, amount):
+    return data.get(slack_id, {}).get("cowoncy", 0)
+def add_cowoncy(slack_id, amount, last_daily=0):
     data = load_cowoncy()
-    data[slack_id] = data.get(user_id, 0) + amount
+    
+    if slack_id not in data:
+        data[slack_id] = {"cowoncy": 0, "last_daily": last_daily}
+    data[slack_id]["cowoncy"] += amount
+    if (last_daily == 0):
+        save_cowoncy(data)
+        return
+    
+    data[slack_id]["last_daily"] = last_daily
     save_cowoncy(data)
 
 
@@ -42,6 +51,77 @@ def message_test(message, say, client):
     latency = (time.perf_counter() - start) * 1000
         
     client.chat_update(channel=message["channel"], ts=sent["ts"], text=f":table_tennis_paddle_and_ball:| ...pong! In {latency:.0f}ms")
+
+@app.message("owo coinflip")
+def message_test(message, say, client):
+    slack_id = message["user"]
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+
+    gamble_amount = int(message["text"].split()[2])
+    selection = "heads"
+    if len(message["text"].split()) > 3 and message["text"].split()[3].startswith("tail"):
+        selection = "tails"
+    
+    if get_cowoncy(slack_id) < gamble_amount:
+        msg(message, say, "*🚫 | " + name + "*, You don't have enough cowoncy!")
+        return
+
+    start = time.perf_counter()
+
+    sent = msg(message, say, f"*{name}* spent *:dollar:{gamble_amount}* and chose *{selection}*\nThe coin spins... :cheese-coin:")
+
+    time.sleep(3)
+
+    rd = random.randint(1, 3)
+
+    winner = selection
+
+    cfmsg = f"*{name}* spent *:dollar:{gamble_amount}* and chose *{selection}*\nThe coin spins... :coin: and you won :dollar:*{gamble_amount*2}*"
+
+    if rd == 3:
+        if selection == "heads":
+            winner = "tails"
+        else:
+            winner = "heads"
+        cfmsg = f"*{name}* spent *:dollar:{gamble_amount}* and chose *{selection}*\nThe coin spins... :coin: and you lost it all... :c"
+
+        add_cowoncy(slack_id, -10)
+    else:
+        add_cowoncy(slack_id, 10)
+
+    
+    client.chat_update(channel=message["channel"], ts=sent["ts"], text=cfmsg)
+
+@app.message("owo cowoncy")
+def message_test(message, say, client):
+    slack_id = message["user"]
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+
+    msg(message, say, ":dollar: *| " + name + "*, you currently have *" + str(get_cowoncy(slack_id)) + " cowoncy!*")
+
+@app.message("owo daily")
+def message_test(message, say, client):
+    slack_id = message["user"]
+    data = load_cowoncy()
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+
+    
+
+    now = time.time()
+    cooldown = 86400
+
+    last_claim = data.get(slack_id, {}).get("last_daily", 0);
+
+    if now - last_claim < cooldown:
+        remaining = int(cooldown - (now - last_claim))
+        hours = remaining // 3600
+        minutes = (remaining % 3600) // 60
+
+        msg(message, say, f"*⏱ |* Nu! *{name}*! You need to wait *{hours}H {minutes}M*")
+        return
+
+    msg(message, say, ":moneybag: *| " + name + "*, here is your daily :dollar: *605 cowoncy!*")
+    add_cowoncy(slack_id, 605, now)
 
 
 @app.event("message")
