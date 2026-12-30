@@ -13,15 +13,27 @@ app = App(token=config["slack-oauth"])
 def message_test(message, say, client):
     start = time.perf_counter()
 
-    sent = say(":table_tennis_paddle_and_ball:| ...pong!")
+    if "thread_ts" in message:
+        sent = say(":table_tennis_paddle_and_ball:| ...pong!", thread_ts=message["ts"])
+    else:
+        sent = say(":table_tennis_paddle_and_ball:| ...pong!")
 
     latency = (time.perf_counter() - start) * 1000
-
-    client.chat_update(channel=message["channel"], ts=sent["ts"], text=f":table_tennis_paddle_and_ball:| ...pong! In {latency:.2f}ms")
+        
+    client.chat_update(channel=message["channel"], ts=sent["ts"], text=f":table_tennis_paddle_and_ball:| ...pong! In {latency:.0f}ms")
 
 
 @app.event("message")
 def event_msg(body, logger):
     pass
+
+@app.event("app_mention")
+def event_msg(body, logger):
+    pass
+
+@app.event("reaction_added")
+def event_msg(body, logger):
+    pass
+
 
 SocketModeHandler(app, config["slack-app-token"]).start()
