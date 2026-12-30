@@ -1,3 +1,4 @@
 {
-    "slack-oauth": "YOUR-SLACK-OAUTH-KEY"
+    "slack-oauth": "YOUR-SLACK-OAUTH-KEY",
+    "slack-app-token": "YOUR-SLACK-APP-TOKEN"
 }
