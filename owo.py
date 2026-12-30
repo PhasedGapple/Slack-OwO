@@ -10,14 +10,14 @@ with open("config.json", "r") as f:
 app = App(token=config["slack-oauth"])
 
 @app.message("owo ping") # listens for messages which include "owo ping"
-def message_test(message, say):
+def message_test(message, say, client):
     start = time.perf_counter()
 
-    say("Pong!")
+    sent = say(":table_tennis_paddle_and_ball:| ...pong!")
 
     latency = (time.perf_counter() - start) * 1000
 
-    say(f"Latency: {latency:.2f}ms")
+    client.chat_update(channel=message["channel"], ts=sent["ts"], text=f":table_tennis_paddle_and_ball:| ...pong! In {latency:.2f}ms")
 
 
 @app.event("message")
