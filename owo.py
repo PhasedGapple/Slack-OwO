@@ -8,4 +8,10 @@ with open("config.json", "r") as f:
 
 app = App(token=config["slack-oauth"])
 
+@app.message("owo") # listens for messages which include "owo"
+def message_test(message, say):
+    say("who tf are u")
+
+
+
 SocketModeHandler(app, config["slack-app-token"]).start()
