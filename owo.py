@@ -21,7 +21,7 @@ def generateSpongeBobChicken(text):
     x = 8
 
     img.text(
-        (x, 48),
+        (x, 50),
         text,
         font=font,
         fill="black"
