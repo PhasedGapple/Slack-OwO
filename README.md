@@ -24,7 +24,7 @@ A OwO Discord Bot Replica for Slack.
 5. Clone the repository
 6. You should see a OAuth key, enter it in config.json
 7. Same thing for an app-level token in Basic Information, create one an enter it in config.json
-8. Run ``pip install slack_bolt`` in the folder where the repository was cloned to.
+8. Run ``pip install slack_bolt`` and ``pip install Pillow`` in the folder where the repository was cloned to.
 9. Just run owo.py and it should work.
 ## Disclaimer
 This is not affiliated in any way with the official OwO Discord Bot.

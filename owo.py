@@ -3,6 +3,7 @@ import time
 import random
 import re
 
+from PIL import Image, ImageDraw, ImageFont
 from slack_bolt import App
 from slack_bolt.adapter.socket_mode import SocketModeHandler
 
