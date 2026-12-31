@@ -27,8 +27,7 @@ def generateSpongeBobChicken(text):
         fill="black"
     )
     file.save("temp/chicken.png")
-    
-generateSpongeBobChicken("test")
+
 
 with open("config.json", "r") as f:
     config = json.load(f)
@@ -206,7 +205,8 @@ def message_test(message, say, client):
     msg(message, say, ":moneybag: *| " + name + "*, here is your daily :dollar: *605 cowoncy!*")
     add_cowoncy(slack_id, 605, now)
 
-
+@app.message(regst("owo spongebobchicken"))
+def message_sponge()
 @app.event("message")
 def event_msg(body, logger):
     pass
