@@ -206,7 +206,28 @@ def message_test(message, say, client):
     add_cowoncy(slack_id, 605, now)
 
 @app.message(regst("owo spongebobchicken"))
-def message_sponge()
+def message_sponge(message, say, client):
+    generateSpongeBobChicken(message["text"])
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+    client.files_upload_v2(
+        channel=message["channel"],
+        file="temp/chicken.png",
+        title="Spongebob Chicken",
+        initial_comment=f"*🖼 | {name}* generated a meme!",
+        thread_ts=message["thread_ts"] if message.get("thread_ts") else None
+    )
+@app.message(regst("owo schicken"))
+def message_sponge(message, say, client):
+    generateSpongeBobChicken(message["text"])
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+    client.files_upload_v2(
+        channel=message["channel"],
+        file="temp/chicken.png",
+        title="Spongebob Chicken",
+        initial_comment=f"*🖼 | {name}* generated a meme!",
+        thread_ts=message["thread_ts"] if message.get("thread_ts") else None
+    )
+
 @app.event("message")
 def event_msg(body, logger):
     pass

@@ -7,6 +7,7 @@ A OwO Discord Bot Replica for Slack.
 - channels:history
 - channels:read
 - chat:write
+- files:write
 - groups:history
 - im:history
 - im:read
