@@ -99,6 +99,13 @@ def message_test(message, say, client):
 
     msg(message, say, ":dollar: *| " + name + "*, you currently have *" + str(get_cowoncy(slack_id)) + " cowoncy!*")
 
+@app.message("owo balance")
+def message_test(message, say, client):
+    slack_id = message["user"]
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+
+    msg(message, say, ":dollar: *| " + name + "*, you currently have *" + str(get_cowoncy(slack_id)) + " cowoncy!*")
+
 @app.message("owo daily")
 def message_test(message, say, client):
     slack_id = message["user"]
