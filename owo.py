@@ -1,6 +1,7 @@
 import json
 import time
 import random
+import re
 
 from slack_bolt import App
 from slack_bolt.adapter.socket_mode import SocketModeHandler
@@ -40,9 +41,13 @@ def msg(message, say, output):
 
     return sent
 
+def regst(ok):
+    return re.compile("^" + re.escape(ok), re.IGNORECASE)
+
+
 app = App(token=config["slack-oauth"])
 
-@app.message("owo ping") # listens for messages which include "owo ping"
+@app.message(regst("owo ping")) # listens for messages which include "owo ping"
 def message_test(message, say, client):
     start = time.perf_counter()
 
@@ -52,7 +57,9 @@ def message_test(message, say, client):
         
     client.chat_update(channel=message["channel"], ts=sent["ts"], text=f":table_tennis_paddle_and_ball:| ...pong! In {latency:.0f}ms")
 
-@app.message("owo coinflip")
+
+
+@app.message(regst("owo flip"))
 def message_test(message, say, client):
     slack_id = message["user"]
     name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
@@ -92,21 +99,21 @@ def message_test(message, say, client):
     
     client.chat_update(channel=message["channel"], ts=sent["ts"], text=cfmsg)
 
-@app.message("owo cowoncy")
+@app.message(regst("owo cowoncy"))
 def message_test(message, say, client):
     slack_id = message["user"]
     name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
 
     msg(message, say, ":dollar: *| " + name + "*, you currently have *" + str(get_cowoncy(slack_id)) + " cowoncy!*")
 
-@app.message("owo balance")
+@app.message(regst("owo balance"))
 def message_test(message, say, client):
     slack_id = message["user"]
     name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
 
     msg(message, say, ":dollar: *| " + name + "*, you currently have *" + str(get_cowoncy(slack_id)) + " cowoncy!*")
 
-@app.message("owo daily")
+@app.message(regst("owo daily"))
 def message_test(message, say, client):
     slack_id = message["user"]
     data = load_cowoncy()
