@@ -99,8 +99,53 @@ def message_test(message, say, client):
     
     client.chat_update(channel=message["channel"], ts=sent["ts"], text=cfmsg)
 
+@app.message(regst("owo choose"))
+def message_pick(message, say, client):
+    options = message["text"].split(maxsplit=2)[2].split("|")
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+
+    if len(options) < 2:
+        say("*🚫 | " + name + "*, you silly!  I can't just choose from one item!")
+        return
+
+    rd = random.randint(1, len(options))
+
+    msgs = [f"I love *{options[rd-1]}*!", f"I like *{options[rd-1]}*!", f"definitely *{options[rd-1]}*!", f"*{options[rd-1]}* 100%"]
+
+    say(f"*🎲 | {name}*, {msgs[random.randint(1, len(msgs)) - 1]}")
+
+@app.message(regst("owo pick"))
+def message_pick(message, say, client):
+    options = message["text"].split(maxsplit=2)[2].split("|")
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+
+    if len(options) < 2:
+        say("*🚫 | " + name + "*, you silly!  I can't just choose from one item!")
+        return
+
+    rd = random.randint(1, len(options))
+
+    msgs = [f"I love *{options[rd-1]}*!", f"I like *{options[rd-1]}*!", f"definitely *{options[rd-1]}*!", f"*{options[rd-1]}* 100%"]
+    
+    say(f"*🎲 | {name}*, {msgs[random.randint(1, len(msgs)) - 1]}")
+
+@app.message(regst("owo decide"))
+def message_pick(message, say, client):
+    options = message["text"].split(maxsplit=2)[2].split("|")
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+
+    if len(options) < 2:
+        say("*🚫 | " + name + "*, you silly!  I can't just choose from one item!")
+        return
+
+    rd = random.randint(1, len(options))
+
+    msgs = [f"I love *{options[rd-1]}*!", f"I like *{options[rd-1]}*!", f"definitely *{options[rd-1]}*!", f"*{options[rd-1]}* 100%"]
+    
+    say(f"*🎲 | {name}*, {msgs[random.randint(1, len(msgs)) - 1]}")
+
 @app.message(regst("owo cowoncy"))
-def message_test(message, say, client):
+def message_cow(message, say, client):
     slack_id = message["user"]
     name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
 
