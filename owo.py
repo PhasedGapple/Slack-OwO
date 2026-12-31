@@ -11,7 +11,7 @@ with open("config.json", "r") as f:
 
 def load_cowoncy():
     with open("cowoncy.json", "r") as f:
-        return json.load(f);
+        return json.load(f)
 def save_cowoncy(data):
     with open("cowoncy.json", "w") as f:
         json.dump(data, f, indent=4)
@@ -37,7 +37,7 @@ def msg(message, say, output):
     if "thread_ts" in message:
         sent = say(output, thread_ts=message["ts"])
     else:
-        sent = say(output);
+        sent = say(output)  
 
     return sent
 
@@ -124,7 +124,7 @@ def message_test(message, say, client):
     now = time.time()
     cooldown = 86400
 
-    last_claim = data.get(slack_id, {}).get("last_daily", 0);
+    last_claim = data.get(slack_id, {}).get("last_daily", 0)
 
     if now - last_claim < cooldown:
         remaining = int(cooldown - (now - last_claim))
