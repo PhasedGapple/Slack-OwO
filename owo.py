@@ -2,10 +2,33 @@ import json
 import time
 import random
 import re
+import textwrap
 
 from PIL import Image, ImageDraw, ImageFont
 from slack_bolt import App
 from slack_bolt.adapter.socket_mode import SocketModeHandler
+
+def generateSpongeBobChicken(text):
+    text = "".join(
+        char.lower() if i % 2 == 0 else char.upper()
+        for i, char in enumerate(text)
+    )
+    
+    file = Image.open("memes/spongebobchicken.png")
+    img = ImageDraw.Draw(file)
+    font = ImageFont.truetype("arial.ttf", 32)
+
+    x = 8
+
+    img.text(
+        (x, 48),
+        text,
+        font=font,
+        fill="black"
+    )
+    file.save("temp/chicken.png")
+    
+generateSpongeBobChicken("test")
 
 with open("config.json", "r") as f:
     config = json.load(f)
