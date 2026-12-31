@@ -207,7 +207,7 @@ def message_test(message, say, client):
 
 @app.message(regst("owo spongebobchicken"))
 def message_sponge(message, say, client):
-    generateSpongeBobChicken(message["text"])
+    generateSpongeBobChicken(message["text"].split(maxsplit=2)[2])
     name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
     client.files_upload_v2(
         channel=message["channel"],
