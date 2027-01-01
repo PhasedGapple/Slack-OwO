@@ -99,13 +99,54 @@ def message_test(message, say, client):
     client.chat_update(channel=message["channel"], ts=sent["ts"], text=f":table_tennis_paddle_and_ball:| ...pong! In {latency:.0f}ms")
 
 
+@app.message(regst("owo coinflip"))
+def message_test(message, say, client):
+    slack_id = message["user"]
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+
+    amntarg = message["text"].split()[2]
+    gamble_amount = get_cowoncy(slack_id) if amntarg.lower() == "all" else int(amntarg)
+    selection = "heads"
+    if len(message["text"].split()) > 3 and message["text"].split()[3].startswith("tail"):
+        selection = "tails"
+    
+    if get_cowoncy(slack_id) < gamble_amount:
+        msg(message, say, "*🚫 | " + name + "*, You don't have enough cowoncy!")
+        return
+
+    start = time.perf_counter()
+
+    sent = msg(message, say, f"*{name}* spent *:dollar:{gamble_amount}* and chose *{selection}*\nThe coin spins... :cheese-coin:")
+
+    time.sleep(3)
+
+    rd = random.randint(1, 3)
+
+    winner = selection
+
+    cfmsg = f"*{name}* spent *:dollar:{gamble_amount}* and chose *{selection}*\nThe coin spins... :coin: and you won :dollar:*{gamble_amount*2}*"
+
+    if rd == 3:
+        if selection == "heads":
+            winner = "tails"
+        else:
+            winner = "heads"
+        cfmsg = f"*{name}* spent *:dollar:{gamble_amount}* and chose *{selection}*\nThe coin spins... :coin: and you lost it all... :c"
+
+        add_cowoncy(slack_id, -10)
+    else:
+        add_cowoncy(slack_id, 10)
+
+    
+    client.chat_update(channel=message["channel"], ts=sent["ts"], text=cfmsg)
 
 @app.message(regst("owo flip"))
 def message_test(message, say, client):
     slack_id = message["user"]
     name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
 
-    gamble_amount = int(message["text"].split()[2])
+    amntarg = message["text"].split()[2]
+    gamble_amount = get_cowoncy(slack_id) if amntarg.lower() == "all" else int(amntarg)
     selection = "heads"
     if len(message["text"].split()) > 3 and message["text"].split()[3].startswith("tail"):
         selection = "tails"
