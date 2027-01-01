@@ -133,9 +133,9 @@ def message_test(message, say, client):
             winner = "heads"
         cfmsg = f"*{name}* spent *:dollar:{gamble_amount}* and chose *{selection}*\nThe coin spins... :coin: and you lost it all... :c"
 
-        add_cowoncy(slack_id, -10)
+        add_cowoncy(slack_id, -gamble_amount)
     else:
-        add_cowoncy(slack_id, 10)
+        add_cowoncy(slack_id, gamble_amount)
 
     
     client.chat_update(channel=message["channel"], ts=sent["ts"], text=cfmsg)
@@ -174,9 +174,9 @@ def message_test(message, say, client):
             winner = "heads"
         cfmsg = f"*{name}* spent *:dollar:{gamble_amount}* and chose *{selection}*\nThe coin spins... :coin: and you lost it all... :c"
 
-        add_cowoncy(slack_id, -10)
+        add_cowoncy(slack_id, -gamble_amount)
     else:
-        add_cowoncy(slack_id, 10)
+        add_cowoncy(slack_id, gamble_amount)
 
     
     client.chat_update(channel=message["channel"], ts=sent["ts"], text=cfmsg)
