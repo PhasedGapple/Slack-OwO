@@ -18,11 +18,29 @@ def generateSpongeBobChicken(text):
     img = ImageDraw.Draw(file)
     font = ImageFont.truetype("arial.ttf", 32)
 
+    max_width = file.width - 16
+
+    words = text.split()
+    lines = []
+    current_line = ""
+
+    for word in words:
+        test = current_line + (" " if current_line else "") + word
+
+        if img.textbbox((0, 0), test, font=font)[2] <= max_width:
+            current_line = test
+        else:
+            lines.append(current_line)
+            current_line = word
+
+    if current_line:
+        lines.append(current_line)
+
     x = 8
 
     img.text(
         (x, 50),
-        text,
+        "\n".join(lines),
         font=font,
         fill="black"
     )
@@ -128,14 +146,14 @@ def message_pick(message, say, client):
     name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
 
     if len(options) < 2:
-        say("*🚫 | " + name + "*, you silly!  I can't just choose from one item!")
+        msg(message, say, "*🚫 | " + name + "*, you silly!  I can't just choose from one item!")
         return
 
     rd = random.randint(1, len(options))
 
     msgs = [f"I love *{options[rd-1]}*!", f"I like *{options[rd-1]}*!", f"definitely *{options[rd-1]}*!", f"*{options[rd-1]}* 100%"]
 
-    say(f"*🎲 | {name}*, {msgs[random.randint(1, len(msgs)) - 1]}")
+    msg(message, say, f"*🎲 | {name}*, {msgs[random.randint(1, len(msgs)) - 1]}")
 
 @app.message(regst("owo pick"))
 def message_pick(message, say, client):
@@ -143,14 +161,14 @@ def message_pick(message, say, client):
     name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
 
     if len(options) < 2:
-        say("*🚫 | " + name + "*, you silly!  I can't just choose from one item!")
+        msg(message, say, "*🚫 | " + name + "*, you silly!  I can't just choose from one item!")
         return
 
     rd = random.randint(1, len(options))
 
     msgs = [f"I love *{options[rd-1]}*!", f"I like *{options[rd-1]}*!", f"definitely *{options[rd-1]}*!", f"*{options[rd-1]}* 100%"]
     
-    say(f"*🎲 | {name}*, {msgs[random.randint(1, len(msgs)) - 1]}")
+    msg(message, say, f"*🎲 | {name}*, {msgs[random.randint(1, len(msgs)) - 1]}")
 
 @app.message(regst("owo decide"))
 def message_pick(message, say, client):
@@ -158,14 +176,14 @@ def message_pick(message, say, client):
     name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
 
     if len(options) < 2:
-        say("*🚫 | " + name + "*, you silly!  I can't just choose from one item!")
+        msg(message, say, "*🚫 | " + name + "*, you silly!  I can't just choose from one item!")
         return
 
     rd = random.randint(1, len(options))
 
     msgs = [f"I love *{options[rd-1]}*!", f"I like *{options[rd-1]}*!", f"definitely *{options[rd-1]}*!", f"*{options[rd-1]}* 100%"]
     
-    say(f"*🎲 | {name}*, {msgs[random.randint(1, len(msgs)) - 1]}")
+    msg(message, say, f"*🎲 | {name}*, {msgs[random.randint(1, len(msgs)) - 1]}")
 
 @app.message(regst("owo cowoncy"))
 def message_cow(message, say, client):
