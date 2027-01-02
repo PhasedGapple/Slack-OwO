@@ -14,6 +14,7 @@ A OwO Discord Bot Replica for Slack.
 - mpim:history
 - mpim:read
 - reactions:read
+- reactions:write
 3. Next, grant it the following event subscriptions:
 - message.channels
 - message.groups

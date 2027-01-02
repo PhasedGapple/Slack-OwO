@@ -8,6 +8,8 @@ from PIL import Image, ImageDraw, ImageFont
 from slack_bolt import App
 from slack_bolt.adapter.socket_mode import SocketModeHandler
 
+pending_transactions = {}
+
 def generateSpongeBobChicken(text):
     text = "".join(
         char.lower() if i % 2 == 0 else char.upper()
@@ -46,6 +48,34 @@ def generateSpongeBobChicken(text):
     )
     file.save("temp/chicken.png")
 
+def generateSlapCar(text):
+    text = "".join(
+        char.lower() if i % 2 == 0 else char.upper()
+        for i, char in enumerate(text)
+    )
+    
+    file = Image.open("memes/slapcar.png")
+    img = ImageDraw.Draw(file)
+    font = ImageFont.truetype("arial.ttf", 32)
+
+    max_width = file.width - 16
+
+    words = text.split()
+    lines = []
+    current_line = ""
+
+    if current_line:
+        lines.append(current_line)
+
+    x = 8
+
+    img.text(
+        (x, 50),
+        "\n".join(lines),
+        font=font,
+        fill="black"
+    )
+    file.save("temp/slapcar.png")
 
 with open("config.json", "r") as f:
     config = json.load(f)
@@ -76,7 +106,7 @@ def add_cowoncy(slack_id, amount, last_daily=0):
 
 def msg(message, say, output):
     if "thread_ts" in message:
-        sent = say(output, thread_ts=message["ts"])
+        sent = say(output, thread_ts=message["thread_ts"])
     else:
         sent = say(output)  
 
@@ -287,6 +317,91 @@ def message_sponge(message, say, client):
         thread_ts=message["thread_ts"] if message.get("thread_ts") else None
     )
 
+@app.message(regst("owo help"))
+def message_help(message, say, client):
+    msg(message, say, "*Command List*\n\nHeres a fun list of commands!\nFor more info on a specific command, `use owo help {command}`\nNeed more help? Come join our <https://hackclub.enterprise.slack.com/archives/C0D20TUQW80|guild>\n*💰 Economy*\n`cowoncy` `give` `daily`\n*🎱 Fun*\n`choose`\n*😂 Meme Generation*\n`spongebobchicken` `slapcar`")
+
+@app.message(regst("owo give"))
+def message_give(message, say, client):
+    slack_id = message["user"]
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+    amount = int(message["text"].split()[3])
+    person = re.search(r"<@([A-Z0-9]+)>", message["text"].split()[2])
+    if not person:
+        msg(message, say, "*🚫 | " + name + "*, invalid arguments! >:c")
+        return
+    if person.group(1) == slack_id:
+        msg(message, say, "*:credit_card: | <@" + slack_id + ">* sent *200 cowoncy* to... *<@" + slack_id + ">*... _but... why?_")
+        return
+    if get_cowoncy(slack_id) < amount:
+            msg(message, say, "*🚫 | " + name + "*, You don't have enough cowoncy!")
+            return
+    personname = client.users_info(user=person.group(1))["user"]["profile"].get("display_name") or client.users_info(user=person.group(1))["user"]["profile"].get("name")
+    transaction_id = str(time.time_ns())
+    confirmationmsg = client.chat_postMessage(
+    channel=message["channel"],
+    thread_ts=message["thread_ts"] if message.get("thread_ts") else None,
+    text=f"{name}, confirm your transaction",
+    blocks=[
+        {
+            "type": "section",
+            "text": {
+                "type": "mrkdwn",
+                "text": f"*{name}, you are about to give cowoncy to {personname}*\n\nTo confirm this transaction, click Confirm.\nTo cancel this transaction, click Cancel.\n\n_⚠️ It is against our rules to trade cowoncy for anything of monetary value. This includes real money, crypto, nitro, or anything similar. You will be banned for doing so._\n\n<@{slack_id}> will give <@{person.group(1)}>:\n```{amount} cowoncy```"
+            }
+        },
+        {
+            "type": "actions",
+            "elements": [
+                {
+                    "type": "button",
+                    "text": {"type": "plain_text", "text": "✅ Confirm"},
+                    "style": "primary",
+                    "action_id": "confirm_transaction",
+                    "value": transaction_id
+                },
+                {
+                    "type": "button",
+                    "text": {"type": "plain_text", "text": "❎ Cancel"},
+                    "style": "danger",
+                    "action_id": "cancel_transaction",
+                    "value": transaction_id
+                }
+            ]
+        }
+    ]
+)
+    pending_transactions[transaction_id] = {
+        "from": slack_id,
+        "to": person.group(1),
+        "amount": amount
+    }
+
+@app.message(regst("owo slapcar"))
+def message_sponge(message, say, client):
+    generateSlapCar(message["text"].split(maxsplit=2)[2])
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+    client.files_upload_v2(
+        channel=message["channel"],
+        file="temp/slapcar.png",
+        title="Slap Car",
+        initial_comment=f"*🖼 | {name}* generated a meme!",
+        thread_ts=message["thread_ts"] if message.get("thread_ts") else None
+    )
+
+@app.message(regst("owo slaproof"))
+def message_sponge(message, say, client):
+    generateSlapCar(message["text"].split(maxsplit=2)[2])
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+    client.files_upload_v2(
+        channel=message["channel"],
+        file="temp/slapcar.png",
+        title="Slap Car",
+        initial_comment=f"*🖼 | {name}* generated a meme!",
+        thread_ts=message["thread_ts"] if message.get("thread_ts") else None
+    )
+
+    
 @app.event("message")
 def event_msg(body, logger):
     pass
@@ -299,5 +414,61 @@ def event_msg(body, logger):
 def event_msg(body, logger):
     pass
 
+@app.action("confirm_transaction")
+def handle_confirm_transaction(ack, body, client):
+    ack()
+    transaction_ts = body["actions"][0]["value"]
+    transaction = pending_transactions.get(transaction_ts)
+
+    if not transaction:
+        return
+
+    from_user = transaction["from"]
+    to_user = transaction["to"]
+    amount = transaction["amount"]
+    if body["user"]["id"] != transaction["from"]:
+        return
+    
+    if get_cowoncy(from_user) < amount:
+            client.chat_update(
+                        channel=body["channel"]["id"],
+                        ts=body["message"]["ts"],
+                        text="*🚫 |  <@" + from_user + ">*, You don't have enough cowoncy!",
+                        blocks=[]
+                    )
+    else:
+        add_cowoncy(from_user, -amount)
+        add_cowoncy(to_user, amount)
+        
+        client.chat_update(
+            channel=body["channel"]["id"],
+            ts=body["message"]["ts"],
+            text=f":credit_card: *|* <@{from_user}> sent *{amount} cowoncy* to <@{to_user}>!",
+            blocks=[]
+        )
+
+    del pending_transactions[transaction_ts]
+
+@app.action("cancel_transaction")
+def handle_cancel_transaction(ack, body, client):
+    ack()
+
+    transaction_id = body["actions"][0]["value"]
+    transaction = pending_transactions.get(transaction_id)
+
+    if not transaction:
+        return
+
+    if body["user"]["id"] != transaction["from"]:
+        return
+
+    del pending_transactions[transaction_id]
+
+    client.chat_update(
+        channel=body["channel"]["id"],
+        ts=body["message"]["ts"],
+        text="Transaction cancelled.",
+        blocks=[]
+    )
 
 SocketModeHandler(app, config["slack-app-token"]).start()
