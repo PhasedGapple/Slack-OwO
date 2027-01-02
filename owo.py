@@ -359,7 +359,7 @@ def message_sponge(message, say, client):
 
 @app.message(regst("owo help"))
 def message_help(message, say, client):
-    msg(message, say, "*Command List*\n\nHeres a fun list of commands!\nFor more info on a specific command, `use owo help {command}`\nNeed more help? Come join our <https://hackclub.enterprise.slack.com/archives/C0D20TUQW80|guild>\n*💰 Economy*\n`cowoncy` `give` `daily`\n*🎱 Fun*\n`choose`\n*😂 Meme Generation*\n`spongebobchicken` `slapcar` `isthisa`")
+    msg(message, say, "*Command List*\n\nHeres a fun list of commands!\nFor more info on a specific command, `use owo help {command}`\nNeed more help? Come join our <https://hackclub.enterprise.slack.com/archives/C0D20TUQW80|guild>\n*💰 Economy*\n`cowoncy` `give` `daily`\n*🎱 Fun*\n`choose`\n*😂 Meme Generation*\n`spongebobchicken` `slapcar` `isthisa`\n*🤗 Actions*\n`cuddle`\n*🔧 Utility*\n`ping`")
 
 @app.message(regst("owo give"))
 def message_give(message, say, client):
@@ -452,7 +452,21 @@ def message_sponge(message, say, client):
         initial_comment=f"*🖼 | {name}* generated a meme!",
         thread_ts=message["thread_ts"] if message.get("thread_ts") else None
     )
-    
+
+@app.message(regst("owo cuddle"))
+def message_cuddle(message, say, client):
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+    id = re.search(r"<@([A-Z0-9]+)>", message["text"].split()[2])
+    name2 = client.users_info(user=id.group(1))["user"]["profile"]["display_name"]
+    cuddlenum = random.randint(1, 12)
+    cuddlefile = "action/cuddle" + str(cuddlenum) + ".gif"
+    client.files_upload_v2(
+        channel=message["channel"],
+        file=cuddlefile,
+        initial_comment=f"*{name} cuddles {name2}~ adorable!*",
+        thread_ts=message["thread_ts"] if message.get("thread_ts") else None
+    )
+
 @app.event("message")
 def event_msg(body, logger):
     pass
