@@ -49,11 +49,6 @@ def generateSpongeBobChicken(text):
     file.save("temp/chicken.png")
 
 def generateSlapCar(text):
-    text = "".join(
-        char.lower() if i % 2 == 0 else char.upper()
-        for i, char in enumerate(text)
-    )
-    
     file = Image.open("memes/slapcar.png")
     img = ImageDraw.Draw(file)
     font = ImageFont.truetype("arial.ttf", 32)
@@ -64,6 +59,15 @@ def generateSlapCar(text):
     lines = []
     current_line = ""
 
+    for word in words:
+            test = current_line + (" " if current_line else "") + word
+    
+            if img.textbbox((0, 0), test, font=font)[2] <= max_width:
+                current_line = test
+            else:
+                lines.append(current_line)
+                current_line = word
+    
     if current_line:
         lines.append(current_line)
 
@@ -296,7 +300,7 @@ def message_test(message, say, client):
 
 @app.message(regst("owo spongebobchicken"))
 def message_sponge(message, say, client):
-    generateSpongeBobChicken(message["text"].split(maxsplit=2)[2])
+    generateSpongeBobChicken((message["text"].split(maxsplit=2) + ["", "", ""])[2])
     name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
     client.files_upload_v2(
         channel=message["channel"],
@@ -307,7 +311,7 @@ def message_sponge(message, say, client):
     )
 @app.message(regst("owo schicken"))
 def message_sponge(message, say, client):
-    generateSpongeBobChicken(message["text"].split(maxsplit=2)[2])
+    generateSpongeBobChicken((message["text"].split(maxsplit=2) + ["", "", ""])[2])
     name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
     client.files_upload_v2(
         channel=message["channel"],
@@ -379,7 +383,7 @@ def message_give(message, say, client):
 
 @app.message(regst("owo slapcar"))
 def message_sponge(message, say, client):
-    generateSlapCar(message["text"].split(maxsplit=2)[2])
+    generateSlapCar((message["text"].split(maxsplit=2) + ["", "", ""])[2])
     name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
     client.files_upload_v2(
         channel=message["channel"],
@@ -391,7 +395,7 @@ def message_sponge(message, say, client):
 
 @app.message(regst("owo slaproof"))
 def message_sponge(message, say, client):
-    generateSlapCar(message["text"].split(maxsplit=2)[2])
+    generateSlapCar((message["text"].split(maxsplit=2) + ["", "", ""])[2])
     name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
     client.files_upload_v2(
         channel=message["channel"],
