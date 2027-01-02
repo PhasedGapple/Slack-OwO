@@ -81,6 +81,42 @@ def generateSlapCar(text):
     )
     file.save("temp/slapcar.png")
 
+def generateisthisa(text):
+    file = Image.open("memes/isthisa.png")
+    img = ImageDraw.Draw(file)
+    font = ImageFont.truetype("arial.ttf", 32)
+
+    max_width = file.width - 16
+
+    words = text.split()
+    lines = []
+    current_line = ""
+
+    for word in words:
+            test = current_line + (" " if current_line else "") + word
+    
+            if img.textbbox((0, 0), test, font=font)[2] <= max_width:
+                current_line = test
+            else:
+                lines.append(current_line)
+                current_line = word
+    
+    if current_line:
+        lines.append(current_line)
+    
+    bbox = img.multiline_textbbox((0, 0), "\n".join(lines), font=font, stroke_width=4)
+    width = bbox[2] - bbox[0]
+
+    img.multiline_text(
+        ((file.width - width) / 2 - bbox[0], 515),
+        "\n".join(lines),
+        font=font,
+        fill="white",
+        stroke_width=4,
+        stroke_fill="black"
+    )
+    file.save("temp/isthisa.png")
+
 with open("config.json", "r") as f:
     config = json.load(f)
 
@@ -323,7 +359,7 @@ def message_sponge(message, say, client):
 
 @app.message(regst("owo help"))
 def message_help(message, say, client):
-    msg(message, say, "*Command List*\n\nHeres a fun list of commands!\nFor more info on a specific command, `use owo help {command}`\nNeed more help? Come join our <https://hackclub.enterprise.slack.com/archives/C0D20TUQW80|guild>\n*💰 Economy*\n`cowoncy` `give` `daily`\n*🎱 Fun*\n`choose`\n*😂 Meme Generation*\n`spongebobchicken` `slapcar`")
+    msg(message, say, "*Command List*\n\nHeres a fun list of commands!\nFor more info on a specific command, `use owo help {command}`\nNeed more help? Come join our <https://hackclub.enterprise.slack.com/archives/C0D20TUQW80|guild>\n*💰 Economy*\n`cowoncy` `give` `daily`\n*🎱 Fun*\n`choose`\n*😂 Meme Generation*\n`spongebobchicken` `slapcar` `isthisa`")
 
 @app.message(regst("owo give"))
 def message_give(message, say, client):
@@ -405,6 +441,17 @@ def message_sponge(message, say, client):
         thread_ts=message["thread_ts"] if message.get("thread_ts") else None
     )
 
+@app.message(regst("owo isthisa"))
+def message_sponge(message, say, client):
+    generateisthisa((message["text"].split(maxsplit=2) + ["", "", ""])[2])
+    name = client.users_info(user=message["user"])["user"]["profile"].get("display_name") or client.users_info(user=message["user"])["user"]["profile"].get("name")
+    client.files_upload_v2(
+        channel=message["channel"],
+        file="temp/isthisa.png",
+        title="Is This A?",
+        initial_comment=f"*🖼 | {name}* generated a meme!",
+        thread_ts=message["thread_ts"] if message.get("thread_ts") else None
+    )
     
 @app.event("message")
 def event_msg(body, logger):
